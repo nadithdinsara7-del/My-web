@@ -1,25 +1,38 @@
-const express = require('express');
+ const express = require('express');
+const path = require('path'); 
 const app = express();
-const path = require('path');
+const port = 3000;
 
 app.use(express.urlencoded({ extended: true }));
+ 
+let storedName = "";
 
-// GET - serve the welcome form
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'views', 'index.html'));
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
+ 
+app.post('/submit', (req, res) => {
+    storedName = req.body.username;
+    
+    res.redirect('/greeting');
 });
 
-// POST - receive name and redirect
-app.post('/greet', (req, res) => {
-    const name = req.body.name;
-    res.redirect(`/greeting?name=${name}`);
-});
-
-// GET - display greeting
+ 
 app.get('/greeting', (req, res) => {
-    res.sendFile(path.join(__dirname, 'views', 'greeting.html'));
+    
+    res.send(`
+        <!DOCTYPE html>
+        <html>
+        <head><title>Greeting</title></head>
+        <body>
+            <h1>Hello, ${storedName}!</h1>
+            <br><br>
+            <a href="/">Go Back</a>
+        </body>
+        </html>
+    `);
 });
-
-app.listen(3000, () => {
-    console.log('Server running on http://localhost:3000');
+ 
+app.listen(port, () => {
+    console.log(`Server is running! Open http://localhost:${port} in your browser.`);
 });
